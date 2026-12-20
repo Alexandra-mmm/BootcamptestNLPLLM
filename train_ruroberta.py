@@ -57,7 +57,7 @@ test = pd.read_csv(os.path.join(DATA_DIR, "test.csv"), dtype=str, keep_default_n
 id_col = "chat_id" if "chat_id" in test.columns else test.columns[0]
 print(f"Строк: train={len(train)}, val={len(val)}, test={len(test)} | id_col={id_col}")
 
-# --- 2. Токенизатор (ByteLevel BPE для ruRoberta-large) ---
+# Токенизатор (ByteLevel BPE для ruRoberta-large)
 tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME, use_fast=True)
 CLS_ID = tokenizer.cls_token_id if tokenizer.cls_token_id is not None else tokenizer.bos_token_id
 SEP_ID = tokenizer.sep_token_id if tokenizer.sep_token_id is not None else tokenizer.eos_token_id

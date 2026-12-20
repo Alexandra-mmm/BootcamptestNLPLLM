@@ -112,7 +112,8 @@ def clean_span(text):
     if not text or text == "NONE" or "\n" in text or "\r" in text:
         return ""
     return text
-
+# Собираем вход с маской: [CLS] отвечает за NONE, а спан можно искать только в репликах покупателя
+# Если диалог длиннее MAX_LEN, оставляем начало (категорию) и хвост (где чаще всего финализируется торг)
 def tokenize_and_align(context, buyer_spans, target=None, max_len=512):
     enc = tokenizer(context, add_special_tokens=False, return_offsets_mapping=True, truncation=False)
     ids = enc["input_ids"]
@@ -219,8 +220,8 @@ class DialogSpanDataset(Dataset):
     def __getitem__(self, idx):
         return self.items[idx]
 
-# Группировка батчей по длине (минимум паддинга — ускоряет эпоху в 2 раза)
-class LengthBucketBatchSampler(Sampler):
+
+class LengthBucketBatchSampler(Sampler):  #Группируем похожие по длине диалоги в батчи, чтобы не тратить GPU на лишний паддинг
     def __init__(self, lengths, batch_size, pool_mult=50, seed=42):
         self.lengths = list(lengths)
         self.batch_size = batch_size
@@ -456,7 +457,8 @@ for ep in range(1, EPOCHS + 1):
 
         scaler.scale(loss).backward()
         running_loss += float(loss.item()) * GRAD_ACCUM
-
+# FP16-обучение с накоплением градиентов: шаг оптимизатора делаем раз в GRAD_ACCUM батчей,
+# а scheduler двигаем только если GradScaler не отменил шаг из-за переполнения
         if step % GRAD_ACCUM == 0 or step == len(train_loader):
             old_scale = scaler.get_scale()
             scaler.unscale_(optimizer)

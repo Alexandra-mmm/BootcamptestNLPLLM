@@ -1,0 +1,19 @@
+# Данные и ответы 
+train.csv
+val.csv
+test.csv
+*.csv
+
+# Веса, логиты и архивы
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.zip
+
+# Окружение и кэш
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/

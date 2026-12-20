@@ -9,7 +9,7 @@ from torch.utils.data import Dataset, DataLoader, Sampler
 from tqdm.auto import tqdm
 from transformers import AutoModel, AutoTokenizer, get_cosine_schedule_with_warmup
 
-# --- 0. Проверка GPU и настройки ---
+# Проверка GPU и настройки
 assert torch.cuda.is_available(), (
     "GPU не подключён! Нажми: Среда выполнения -> Сменить среду выполнения -> T4 GPU"
 )
@@ -38,14 +38,14 @@ USE_AMP = True
 
 print(f"GPU: {torch.cuda.get_device_name(0)} | VRAM: {torch.cuda.get_device_properties(0).total_memory/1024**3:.1f} GB")
 
-# --- 1. Поиск train.csv, val.csv, test.csv ---
+# Поиск train.csv, val.csv, test.csv
 def find_data_dir():
     needed = {"train.csv", "val.csv", "test.csv"}
     for cur, _, files in os.walk("."):
         if needed.issubset(set(files)):
             return cur
     raise FileNotFoundError(
-        "Не найдены train.csv, val.csv и test.csv! Положи их рядом со скриптом."
+        "Не найдены train.csv, val.csv и test.csv Кладем рядом со скриптом."
     )
 
 DATA_DIR = find_data_dir()
@@ -219,7 +219,7 @@ class DialogSpanDataset(Dataset):
     def __getitem__(self, idx):
         return self.items[idx]
 
-# Группировка батчей по длине (минимум паддинга — ускоряет эпоху ~в 2 раза)
+# Группировка батчей по длине (минимум паддинга — ускоряет эпоху в 2 раза)
 class LengthBucketBatchSampler(Sampler):
     def __init__(self, lengths, batch_size, pool_mult=50, seed=42):
         self.lengths = list(lengths)
@@ -281,7 +281,7 @@ train_loader = DataLoader(DialogSpanDataset(train_fit), batch_sampler=train_samp
 val_loader = DataLoader(DialogSpanDataset(val_items), batch_size=16, shuffle=False, collate_fn=collate_fn, num_workers=2, pin_memory=True)
 test_loader = DataLoader(DialogSpanDataset(test_items), batch_size=16, shuffle=False, collate_fn=collate_fn, num_workers=2, pin_memory=True)
 
-# --- 3. Модель ---
+# Модель 
 class SpanExtractor(nn.Module):
     def __init__(self, model_name):
         super().__init__()
@@ -325,7 +325,7 @@ except (AttributeError, TypeError):
 
 print(f"Оптимизатор готов: total_steps={total_steps}, warmup_steps={warmup_steps}, lr={LR}")
 
-# --- 4. Инференс, оценка и сохранение ---
+# Инференс, оценка и сохранение 
 @torch.no_grad()
 def predict_raw(loader):
     model.eval()
@@ -424,7 +424,7 @@ def save_sub(test_df, test_cands, thr, out_path):
     rates = {v: round((sub.loc[test_df["vertical"] == v, "target_price"] == "NONE").mean(), 3) for v in VERTICALS}
     print(f"  Сохранён {out_path} (глоб. порог={thr:.1f}) | доля NONE: {rates}")
 
-# --- 5. Обучение ---
+# Обучение 
 best_global = -1.0
 best_ep = -1
 
@@ -487,7 +487,7 @@ for ep in range(1, EPOCHS + 1):
 
     logits_path = f"ruroberta_large_ep{ep}_logits.pt"
     torch.save({"val_raw": val_raw, "test_raw": test_raw}, logits_path)
-    print(f"  СОХРАНЕНЫ ЛОГИТЫ: {logits_path} ({os.path.getsize(logits_path)/1024/1024:.1f} MB) — МОЖНО СРАЗУ СКАЧАТЬ!")
+    print(f"  СОХРАНЕНЫ ЛОГИТЫ: {logits_path} ({os.path.getsize(logits_path)/1024/1024:.1f} MB) ")
     save_sub(test, test_cands, bgt, f"answer_ruroberta_ep{ep}.csv")
 
     if bg > best_global:
@@ -496,4 +496,4 @@ for ep in range(1, EPOCHS + 1):
         save_sub(test, test_cands, bgt, "answer_ruroberta_best.csv")
         print(f"  НОВЫЙ ЛУЧШИЙ: эпоха {ep} (global MACRO-F1={bg:.4f})")
 
-print(f"\nГОТОВО! Лучшая эпоха: {best_ep} (global MACRO-F1={best_global:.4f})")
+print(f"\n Лучшая эпоха: {best_ep} (global MACRO-F1={best_global:.4f})")

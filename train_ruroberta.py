@@ -1,4 +1,4 @@
-import gc, json, math, os, random, time
+import json, math, os, random, time
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
 
 import numpy as np

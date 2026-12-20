@@ -50,3 +50,10 @@
    # Windows: .venv\Scripts\Activate.ps1
    # Linux/macOS: source .venv/bin/activate
    pip install -r requirements.txt
+2. Положить `train.csv`, `val.csv` и `test.csv` в корень проекта рядом со скриптом.
+3. Запустить обучение и инференс:
+   ```bash
+   python train_ruroberta.py
+   ```
+   Логиты каждой эпохи (`ruroberta_large_ep*_logits.pt`) и готовые сабмиты (`answer_ruroberta_ep*.csv`, `answer_ruroberta_best.csv`) сохранятся в ту же папку.
+   

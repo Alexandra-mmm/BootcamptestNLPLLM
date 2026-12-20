@@ -117,6 +117,6 @@
    ```
    Логиты каждой эпохи (`ruroberta_large_ep*_logits.pt`) и готовые сабмиты (`answer_ruroberta_ep*.csv`, `answer_ruroberta_best.csv`) сохранятся в ту же папку.
 4. Когда рядом лежат логиты `rubert_base_logits.pt`, `rubert_large_ep{1,2,3}_logits.pt` и `ruroberta_large_ep{1,2,3}_logits.pt`, запустить ансамблирование (получится финальный `answer_v5_prob.csv`):
-   ```bash```
+   ```bash
    python ensemble.py
    ```
